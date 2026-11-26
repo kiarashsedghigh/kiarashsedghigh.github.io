@@ -1,896 +1,387 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kiarash Sedghi — Cryptography Researcher</title>
-    <meta name="description" content="Ph.D. researcher at the University of South Florida working on threshold cryptography and post-quantum signatures.">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="css/reset.css">
-    <link rel="stylesheet" href="css/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiarash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Inter:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cinematic, warm, confident — a personal site that opens like a film shot
+   IDEA: a spotlit night set; the host walks in, says hi, steps aside and presents three cards
+   PICTURE: real-time 3D person on a glowing white path; his gaze follows the card you point at
+   COLOUR and TYPE: near-black set, white path, cool rim light; Space Grotesk titles, Inter body
+   LAYOUT: full-screen stage, letterbox bars; cards stack on the right (bottom on phones) */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#05070b;overflow:hidden}
+body{font:16px/1.55 Inter,system-ui,sans-serif;color:#eef1f6}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.bar{position:fixed;left:0;right:0;height:6vh;background:#000;z-index:3;pointer-events:none}
+.bar.top{top:0}.bar.bot{bottom:0}
+.grain{position:fixed;inset:-50%;z-index:2;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain .5s steps(4) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}100%{transform:translate(0,0)}}
+.vignette{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(0,0,0,.6) 100%)}
+#fade{position:fixed;inset:0;z-index:6;background:#000;pointer-events:none;transition:opacity 1.4s ease}
+#status{position:fixed;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);color:#aab3c2}
+#bubble{position:fixed;z-index:4;left:0;top:0;padding:12px 24px 14px;background:#fff;color:#0b0d12;border-radius:28px;
+  font:600 clamp(26px,4vw,42px)/1 Fredoka,system-ui,sans-serif;white-space:nowrap;pointer-events:none;
+  transform-origin:0% 100%;opacity:0;box-shadow:0 10px 40px rgba(0,0,0,.45);transition:opacity .35s}
+#bubble::after{content:"";position:absolute;left:14px;bottom:-14px;border:16px solid transparent;border-top-color:#fff;border-left-color:#fff;border-bottom:0;transform:skewX(-12deg)}
 
-    <style>
-        /* ========================================================
-           TOKENS — Soft White palette
-           ======================================================== */
-        :root {
-            --bg-base:        #f8f8fa;
-            --surface:        #ffffff;
-            --surface-2:      #fbfbfd;
-
-            --text:           #1d1d1f;
-            --text-body:      #424245;
-            --text-muted:     #6e6e73;
-            --text-dim:       #86868b;
-
-            --accent:         #1d1d1f;
-            --accent-2:       #3b3b6e;
-            --accent-soft:    rgba(59, 59, 110, 0.08);
-            --accent-border:  rgba(59, 59, 110, 0.22);
-
-            --border:         #e5e5e7;
-            --border-hi:      #d2d2d7;
-
-            --shadow-sm:      0 1px 2px rgba(0, 0, 0, 0.04);
-            --shadow-md:      0 4px 12px rgba(0, 0, 0, 0.06);
-            --shadow-lg:      0 8px 24px rgba(0, 0, 0, 0.08);
-
-            --radius-card:    16px;
-            --radius-chip:    12px;
-            --radius-pill:    999px;
-        }
-
-        html, body {
-            background: var(--bg-base) !important;
-            background-image: none !important;
-            color: var(--text-body);
-            font-family: 'Inter', sans-serif;
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        a { color: var(--accent-2); text-decoration: none; }
-        a:hover { color: var(--text); }
-        ::selection { background: rgba(59, 59, 110, 0.15); color: var(--text); }
-
-        /* ========================================================
-           AMBIENT BACKGROUND — faint graph-paper lattice
-           ======================================================== */
-        .bg-stack {
-            position: fixed;
-            inset: 0;
-            z-index: -1;
-            pointer-events: none;
-            overflow: hidden;
-        }
-        .lattice {
-            position: absolute;
-            inset: -60px;
-            opacity: 0.6;
-            will-change: transform;
-            animation: latticeDrift 90s linear infinite;
-        }
-        @keyframes latticeDrift {
-            from { transform: translate(0, 0); }
-            to   { transform: translate(-60px, -60px); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .lattice { animation: none; }
-        }
-
-        /* ========================================================
-           HERO — two-column grid
-           ======================================================== */
-        header {
-            padding-bottom: 0;
-            position: relative;
-            z-index: 1;
-        }
-
-        .hero_grid {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 48px 24px 16px 24px;
-            display: grid;
-            grid-template-columns: 5fr 6fr;
-            gap: 56px;
-            align-items: start;
-        }
-
-        /* Left column — about / identity */
-        .hero_left {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            text-align: left;
-        }
-        /* Override the original centered helpers when inside the left column */
-        .hero_left .flex_column_center,
-        .hero_left .flex_row_center {
-            align-items: flex-start;
-            justify-content: flex-start;
-        }
-
-        .hero_left .header_img { padding-top: 0; }
-        .header_img img {
-            border: 3px solid var(--surface) !important;
-            box-shadow:
-                0 0 0 1px var(--border),
-                0 6px 20px rgba(0, 0, 0, 0.08);
-        }
-
-        .hero_left .header_text { margin-top: 14px; }
-        .header_text h1 {
-            color: var(--text);
-            font-size: 2.8em;
-            font-weight: 700;
-            letter-spacing: -0.03em;
-            line-height: 1.05;
-            text-align: left;
-            width: auto;
-        }
-        .header_text h2 {
-            color: var(--text-muted);
-            font-weight: 400;
-            font-size: 1.05rem;
-            letter-spacing: 0;
-            margin-top: 8px;
-            text-align: left;
-            width: auto;
-        }
-
-        .hero_left .header_svg_list {
-            padding-top: 16px;
-            margin-left: 0;
-        }
-        .header_svg_item svg { fill: var(--text-muted); transition: 0.2s; }
-        .header_svg_item:hover svg { fill: var(--text); }
-
-        .hero_left .profile_description_box {
-            max-width: none;
-            width: 100%;
-            margin: 22px 0 0 0;
-            padding: 20px 24px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-card);
-            box-shadow: var(--shadow-sm);
-            text-align: left;
-        }
-        .profile_description_box p {
-            margin: 0;
-            font-size: 0.97rem;
-            color: var(--text-body);
-            line-height: 1.65;
-        }
-        .profile_description_box strong { color: var(--text); font-weight: 600; }
-
-        .hero_left .hero_actions {
-            display: flex;
-            justify-content: flex-start;
-            margin-top: 18px;
-        }
-        .cv_btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 22px;
-            border-radius: var(--radius-pill);
-            background: var(--accent);
-            color: #fff;
-            font-size: 0.9rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: 0.25s;
-            box-shadow: var(--shadow-sm);
-            text-decoration: none;
-            border: none;
-        }
-        .cv_btn:hover {
-            background: #000;
-            color: #fff;
-            box-shadow: var(--shadow-md);
-            transform: translateY(-1px);
-        }
-        .cv_btn svg { width: 16px; height: 16px; fill: currentColor; }
-
-        /* Right column — Background section is rendered here */
-        .hero_right { min-width: 0; }
-        .hero_right .section {
-            max-width: none;
-            margin: 0;
-            padding: 0;
-        }
-        .hero_right .section_eyebrow {
-            margin-bottom: 18px;
-        }
-        .hero_right .timeline {
-            padding-left: 24px;
-        }
-        .hero_right .edu_item {
-            padding: 16px 20px;
-            margin-bottom: 14px;
-        }
-        .hero_right .edu_item::before {
-            left: -22px;
-            top: 22px;
-        }
-
-        /* Stack to a single column on smaller screens */
-        @media (max-width: 900px) {
-            .hero_grid {
-                grid-template-columns: 1fr;
-                gap: 36px;
-                padding-top: 36px;
-            }
-            .hero_left { align-items: stretch; }
-            .header_text h1 { font-size: 2.4em; }
-        }
-
-        /* ========================================================
-           STICKY NAV
-           ======================================================== */
-        .nav_bar {
-            position: sticky;
-            top: 0;
-            z-index: 50;
-            background: rgba(248, 248, 250, 0.85);
-            -webkit-backdrop-filter: blur(20px) saturate(1.4);
-            backdrop-filter: blur(20px) saturate(1.4);
-            border-bottom: 1px solid var(--border);
-            margin-top: 36px;
-        }
-        .nav_bar_inner {
-            max-width: 1100px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 4px;
-            padding: 10px 12px;
-        }
-        .nav_link {
-            color: var(--text-muted);
-            font-size: 0.88rem;
-            font-weight: 500;
-            padding: 6px 14px;
-            border-radius: var(--radius-pill);
-            cursor: pointer;
-            transition: 0.2s;
-            border: 1px solid transparent;
-        }
-        .nav_link:hover {
-            color: var(--text);
-            background: var(--surface);
-            border-color: var(--border);
-        }
-        .nav_link.active {
-            color: #fff;
-            background: var(--accent);
-            border-color: var(--accent);
-        }
-
-        /* ========================================================
-           SECTION
-           ======================================================== */
-        .section {
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 56px 24px 16px 24px;
-            position: relative;
-            z-index: 1;
-        }
-        .section_eyebrow {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 22px;
-        }
-        .section_eyebrow .dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--accent-2);
-            box-shadow: 0 0 0 3px rgba(59, 59, 110, 0.12);
-        }
-        .section_eyebrow h2 {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--text);
-            letter-spacing: -0.015em;
-        }
-        .section_eyebrow .count {
-            color: var(--text-dim);
-            font-size: 0.85rem;
-            font-weight: 500;
-            margin-left: auto;
-        }
-
-        /* ========================================================
-           NEWS
-           ======================================================== */
-        .news_grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
-        .news_item {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-left: 2px solid var(--accent);
-            border-radius: var(--radius-chip);
-            padding: 14px 20px;
-            font-size: 0.93rem;
-            color: var(--text-body);
-            line-height: 1.55;
-            box-shadow: var(--shadow-sm);
-            transition: 0.25s;
-        }
-        .news_item:hover {
-            box-shadow: var(--shadow-md);
-            transform: translateX(3px);
-        }
-        .news_item .when {
-            color: var(--accent-2);
-            font-weight: 600;
-            font-size: 0.76rem;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            margin-right: 10px;
-        }
-        .news_item strong { color: var(--text); }
-
-        /* ========================================================
-           BACKGROUND timeline
-           ======================================================== */
-        .timeline { position: relative; padding-left: 28px; }
-        .timeline::before {
-            content: "";
-            position: absolute;
-            left: 8px;
-            top: 8px;
-            bottom: 8px;
-            width: 1px;
-            background: linear-gradient(180deg,
-                var(--text) 0%,
-                var(--accent-2) 40%,
-                transparent 100%);
-            opacity: 0.35;
-        }
-        .edu_item {
-            position: relative;
-            margin-bottom: 18px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-card);
-            padding: 18px 22px;
-            box-shadow: var(--shadow-sm);
-            transition: 0.25s;
-        }
-        .edu_item:hover {
-            box-shadow: var(--shadow-md);
-            transform: translateX(3px);
-            border-color: var(--border-hi);
-        }
-        .edu_item::before {
-            content: "";
-            position: absolute;
-            left: -26px;
-            top: 26px;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: var(--accent);
-            box-shadow:
-                0 0 0 3px var(--bg-base),
-                0 0 0 4px rgba(29, 29, 31, 0.2);
-        }
-        .edu_top {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 4px;
-        }
-        .edu_degree { color: var(--text); font-weight: 600; font-size: 1.05rem; }
-        .edu_period {
-            color: var(--accent-2);
-            font-size: 0.8rem;
-            font-weight: 500;
-            letter-spacing: 0.03em;
-        }
-        .edu_school { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 6px; }
-        .edu_meta { color: var(--text-muted); font-size: 0.88rem; line-height: 1.55; margin-bottom: 8px; }
-        .edu_gpa {
-            display: inline-block;
-            background: var(--accent-soft);
-            color: var(--accent-2);
-            border: 1px solid var(--accent-border);
-            padding: 3px 11px;
-            border-radius: var(--radius-pill);
-            font-size: 0.76rem;
-            font-weight: 500;
-            margin-right: 6px;
-        }
-        .edu_gpa.muted {
-            background: var(--surface-2);
-            color: var(--text-muted);
-            border-color: var(--border);
-        }
-
-        /* ========================================================
-           PUBLICATIONS
-           ======================================================== */
-        .pub_tabs {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 24px;
-            padding-bottom: 14px;
-            border-bottom: 1px solid var(--border);
-        }
-        .pub_tab {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 16px;
-            border-radius: var(--radius-pill);
-            background: var(--surface);
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            font-size: 0.88rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: 0.2s;
-            font-family: inherit;
-            box-shadow: var(--shadow-sm);
-        }
-        .pub_tab:hover { color: var(--text); border-color: var(--border-hi); }
-        .pub_tab.active {
-            background: var(--accent);
-            border-color: var(--accent);
-            color: #fff;
-            box-shadow: var(--shadow-md);
-        }
-        .pub_tab .tab_count {
-            display: inline-block;
-            background: var(--accent-soft);
-            color: var(--accent-2);
-            padding: 1px 8px;
-            border-radius: var(--radius-pill);
-            font-size: 0.74rem;
-            font-weight: 600;
-        }
-        .pub_tab.active .tab_count {
-            background: rgba(255, 255, 255, 0.18);
-            color: #fff;
-        }
-
-        .pub_list { display: none; animation: fadeSlide 0.3s ease; }
-        .pub_list.active { display: block; }
-        @keyframes fadeSlide {
-            from { opacity: 0; transform: translateY(6px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-
-        .pub_item { padding: 18px 0; border-bottom: 1px solid var(--border); }
-        .pub_item:last-child { border-bottom: none; }
-
-        .pub_type {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 5px;
-            font-size: 0.66rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            margin-right: 8px;
-            text-transform: uppercase;
-            vertical-align: 2px;
-        }
-        .pub_type.conf {
-            background: var(--surface-2);
-            color: var(--text);
-            border: 1px solid var(--border-hi);
-        }
-        .pub_type.jnl {
-            background: var(--accent-soft);
-            color: var(--accent-2);
-            border: 1px solid var(--accent-border);
-        }
-
-        .pub_title { color: var(--text); font-size: 1rem; font-weight: 600; line-height: 1.4; margin-bottom: 4px; }
-        .pub_authors { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 4px; }
-        .pub_authors .me { color: var(--accent-2); font-weight: 600; }
-        .pub_venue { font-size: 0.85rem; color: var(--accent-2); font-weight: 500; }
-        .pub_buttons { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
-        .pub_btn {
-            padding: 5px 12px;
-            border: 1px solid var(--border-hi);
-            background: var(--surface);
-            color: var(--text-muted);
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.78rem;
-            font-weight: 500;
-            transition: 0.2s;
-            font-family: inherit;
-            box-shadow: var(--shadow-sm);
-        }
-        .pub_btn:hover {
-            color: var(--text);
-            border-color: var(--text);
-            background: var(--surface-2);
-        }
-        .pub_btn.disabled { opacity: 0.5; cursor: not-allowed; }
-        .pub_btn.disabled:hover {
-            color: var(--text-muted);
-            border-color: var(--border-hi);
-            background: var(--surface);
-        }
-        .pub_abstract {
-            display: none;
-            margin-top: 12px;
-            font-size: 0.9rem;
-            color: var(--text-body);
-            line-height: 1.6;
-            padding: 14px 16px;
-            background: var(--surface-2);
-            border-radius: var(--radius-chip);
-            border-left: 2px solid var(--accent-2);
-        }
-
-        /* ========================================================
-           PROJECTS
-           ======================================================== */
-        .proj_grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 16px;
-        }
-        .proj_card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-card);
-            padding: 20px;
-            transition: 0.25s ease;
-            display: flex;
-            flex-direction: column;
-            box-shadow: var(--shadow-sm);
-        }
-        .proj_card:hover {
-            transform: translateY(-3px);
-            box-shadow: var(--shadow-md);
-            border-color: var(--border-hi);
-        }
-        .proj_card h3 {
-            color: var(--text);
-            font-size: 1rem;
-            font-weight: 600;
-            margin-bottom: 4px;
-        }
-        .proj_card code {
-            background: var(--surface-2);
-            color: var(--accent-2);
-            padding: 1px 5px;
-            border-radius: 4px;
-            font-size: 0.85em;
-            border: 1px solid var(--border);
-        }
-        .proj_date {
-            color: var(--text-dim);
-            font-size: 0.74rem;
-            margin-bottom: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-        }
-        .proj_card p {
-            color: var(--text-muted);
-            font-size: 0.88rem;
-            line-height: 1.55;
-            flex-grow: 1;
-        }
-        .proj_lang { margin: 12px 0 0; display: flex; gap: 8px; }
-        .lang_icon { height: 20px; width: auto; opacity: 0.75; }
-        .proj_tags { margin-top: 12px; }
-        .proj_tag {
-            display: inline-block;
-            padding: 3px 11px;
-            background: var(--accent-soft);
-            color: var(--accent-2);
-            border: 1px solid var(--accent-border);
-            border-radius: var(--radius-pill);
-            font-size: 0.72rem;
-            margin-right: 5px;
-            margin-bottom: 5px;
-        }
-        .proj_buttons { margin-top: 14px; }
-        .proj_btn {
-            padding: 5px 12px;
-            border: 1px solid var(--border-hi);
-            background: var(--surface);
-            color: var(--text-muted);
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.78rem;
-            font-family: inherit;
-            font-weight: 500;
-            transition: 0.2s;
-            box-shadow: var(--shadow-sm);
-        }
-        .proj_btn:hover {
-            color: var(--text);
-            border-color: var(--text);
-            background: var(--surface-2);
-        }
-        .proj_btn.disabled { opacity: 0.45; cursor: not-allowed; }
-        .proj_btn.disabled:hover {
-            color: var(--text-muted);
-            border-color: var(--border-hi);
-            background: var(--surface);
-        }
-
-        /* ========================================================
-           SERVICE
-           ======================================================== */
-        .service_grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 14px;
-        }
-        .service_card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-card);
-            padding: 16px 20px;
-            transition: 0.25s;
-            box-shadow: var(--shadow-sm);
-        }
-        .service_card:hover {
-            box-shadow: var(--shadow-md);
-            border-color: var(--border-hi);
-        }
-        .service_card h3 {
-            color: var(--text);
-            font-size: 0.98rem;
-            font-weight: 600;
-            margin-bottom: 2px;
-        }
-        .service_sub {
-            color: var(--text-dim);
-            font-size: 0.72rem;
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-        }
-        .service_card p {
-            color: var(--text-muted);
-            font-size: 0.86rem;
-            line-height: 1.55;
-        }
-
-        /* ========================================================
-           LOADING STATE
-           ======================================================== */
-        [data-include]:empty {
-            min-height: 200px;
-            background: var(--surface);
-            border-radius: var(--radius-card);
-            opacity: 0.4;
-            margin: 24px auto;
-            max-width: 1000px;
-        }
-
-        /* ========================================================
-           FOOTER
-           ======================================================== */
-        footer .footer_div_item {
-            background: transparent;
-            color: var(--text-dim);
-            border-top: 1px solid var(--border);
-            margin-top: 60px;
-            font-size: 0.85rem;
-        }
-        footer .footer_a_item {
-            color: var(--accent-2);
-            font-weight: 500;
-        }
-
-        /* ========================================================
-           RESPONSIVE
-           ======================================================== */
-        @media (max-width: 640px) {
-            .section { padding: 40px 18px 8px 18px; }
-            .nav_bar_inner { gap: 2px; padding: 8px 6px; }
-            .nav_link { font-size: 0.8rem; padding: 5px 10px; }
-            .edu_top { flex-direction: column; align-items: flex-start; }
-            .pub_title { font-size: 0.95rem; }
-            .timeline { padding-left: 22px; }
-            .edu_item::before { left: -20px; top: 18px; }
-        }
-    </style>
+#cards{position:fixed;z-index:5;right:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(440px,40vw);
+  display:flex;flex-direction:column;gap:12px;max-height:84vh;overflow-y:auto;padding:4px}
+.card{background:rgba(14,17,24,.72);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px 20px;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);cursor:default;outline:none;
+  opacity:0;transform:translateX(40px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1),border-color .25s,background .25s}
+.card.in{opacity:1;transform:none}
+.card:hover,.card:focus-visible,.card.active{border-color:rgba(255,255,255,.45);background:rgba(22,26,36,.82)}
+.card:focus-visible{box-shadow:0 0 0 2px #fff}
+.card h2{margin:0 0 6px;font:600 21px/1.15 'Space Grotesk',system-ui,sans-serif;letter-spacing:-.01em}
+.card p{margin:0;color:#c3cad6;font-size:15px;line-height:1.5}
+.card ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.card li{display:flex;flex-direction:column;gap:0}
+.card li b{font-weight:500;color:#eef1f6;font-size:15.5px}
+.card li span{color:#9aa4b4;font-size:14px}
+.tag{display:inline-block;margin-top:8px;font-size:13px;color:#9aa4b4}
+@media (max-width:760px),(max-aspect-ratio:1/1){
+  #cards{left:16px;right:16px;width:auto;top:auto;bottom:calc(6vh + 12px);transform:none;max-height:46vh}
+  .card{padding:16px 18px;transform:translateY(30px)}
+  .card h2{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){.grain{animation:none}.card{transition:opacity .3s}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
-
 <body>
+<div id="bubble" aria-hidden="true">Hi!</div>
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="bar top" aria-hidden="true"></div>
+<div class="bar bot" aria-hidden="true"></div>
 
-<!-- ============== AMBIENT BACKGROUND — faint lattice only ============== -->
-<div class="bg-stack" aria-hidden="true">
-    <svg class="lattice" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-            <pattern id="lat" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
-                <line x1="0" y1="0" x2="60" y2="0" stroke="rgba(0,0,0,0.035)" stroke-width="1"/>
-                <line x1="0" y1="0" x2="0" y2="60" stroke="rgba(0,0,0,0.035)" stroke-width="1"/>
-                <circle cx="0" cy="0" r="1.4" fill="rgba(29,29,31,0.18)"/>
-            </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#lat)"/>
-    </svg>
-</div>
+<main id="cards" aria-label="About Kiarash">
+  <section class="card" tabindex="0" data-i="0">
+    <h2>Hi, I'm Kiarash</h2>
+    <p>PhD researcher in cryptography. I work on post-quantum cryptography.</p>
+    <span class="tag">Open to industry roles</span>
+  </section>
+  <section class="card" tabindex="0" data-i="1">
+    <h2>Publications</h2>
+    <ul>
+      <li><b>[Paper title]</b><span>IEEE S&amp;P · [Year]</span></li>
+      <li><b>[Paper title]</b><span>[Venue] · [Year]</span></li>
+    </ul>
+  </section>
+  <section class="card" tabindex="0" data-i="2">
+    <h2>Education</h2>
+    <ul>
+      <li><b>PhD, Cryptography</b><span>[University] · [Years]</span></li>
+      <li><b>[Previous degree]</b><span>[University] · [Years]</span></li>
+    </ul>
+  </section>
+</main>
 
+<div id="fade" aria-hidden="true"></div>
+<div id="status" role="status">Loading…</div>
 
-<!-- ====================== HERO (two columns) ====================== -->
-<header>
-    <div class="hero_grid">
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-        <!-- LEFT: profile, name, description, CV -->
-        <div class="hero_left">
+const $ = id => document.getElementById(id);
+const status = $('status'), fade = $('fade'), bubble = $('bubble');
+const cards = [...document.querySelectorAll('.card')];
+const params = new URLSearchParams(location.search);
+const fixedT = params.has('t') ? parseFloat(params.get('t')) : null;
+const forceLook = params.has('look') ? parseInt(params.get('look')) : -1;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-            <div class="header_img flex_column_center">
-                <img src="img/profile.jpg" alt="Kiarash Sedghi"/>
-            </div>
+// ---------- renderer / scene ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: fixedT !== null });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.95;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
 
-            <div class="header_text flex_column_center">
-                <h1 class="header_h_item">Kiarash Sedghi</h1>
-                <h2 class="header_h_item">Cryptography Researcher</h2>
-            </div>
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x05070b);
+scene.fog = new THREE.FogExp2(0x05070b, 0.05);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.25;
+const camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.1, 200);
 
-            <div class="header_svg_list flex_row_center">
-                <div class="header_svg_item">
-                    <a href="https://scholar.google.com/citations?user=B7wAKkEAAAAJ&hl=en" target="_blank" rel="nofollow" title="Google Scholar">
-                        <svg viewBox="0 0 24 24" width="26" height="26">
-                            <path d="M12 2L1 9l11 7 9-5.727V17h2V9L12 2zm0 9.04L5.15 9 12 4.96 18.85 9 12 11.04zM4 13v4c0 3.314 3.582 6 8 6s8-2.686 8-6v-4l-8 4.727L4 13z"/>
-                        </svg>
-                    </a>
-                </div>
-                <div class="header_svg_item">
-                    <a href="https://github.com/kiarashsedghigh" target="_blank" rel="nofollow" title="GitHub">
-                        <svg viewBox="0 0 24 24" width="26" height="26">
-                            <path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.92.58.11.79-.25.79-.55v-2.1c-3.2.7-3.87-1.55-3.87-1.55-.53-1.34-1.3-1.7-1.3-1.7-1.06-.73.08-.72.08-.72 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.76.41-1.27.74-1.56-2.55-.29-5.23-1.27-5.23-5.65 0-1.25.45-2.27 1.2-3.07-.12-.3-.52-1.52.1-3.17 0 0 .97-.31 3.18 1.17A11.07 11.07 0 0 1 12 6.37c.98.01 1.97.13 2.9.38 2.2-1.48 3.17-1.17 3.17-1.17.63 1.65.23 2.87.11 3.17.75.8 1.19 1.82 1.19 3.07 0 4.4-2.69 5.36-5.25 5.65.42.36.8 1.07.8 2.17v3.22c0 .31.2.67.8.55A10.99 10.99 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/>
-                        </svg>
-                    </a>
-                </div>
-                <div class="header_svg_item">
-                    <a href="https://linkedin.com/in/kiarash-sedghi" target="_blank" rel="nofollow" title="LinkedIn">
-                        <svg viewBox="0 0 24 24" width="26" height="26">
-                            <path d="M4.98 3.5a2.5 2.5 0 11-.01 5.01 2.5 2.5 0 01.01-5.01zM3 9h4v12H3V9zm7 0h3.8v1.71h.05c.53-1 1.82-2.05 3.75-2.05C21.4 8.66 22 11 22 14.27V21h-4v-6.12c0-1.46-.03-3.34-2.03-3.34-2.03 0-2.34 1.58-2.34 3.23V21h-4V9z"/>
-                        </svg>
-                    </a>
-                </div>
-                <div class="header_svg_item">
-                    <a href="mailto:kiarashs@usf.edu" title="Email">
-                        <svg viewBox="0 0 24 24" width="24" height="24">
-                            <path d="M22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6zm-2 0l-8 5-8-5h16zm0 12H4V8l8 5 8-5v10z"/>
-                        </svg>
-                    </a>
-                </div>
-            </div>
+scene.add(new THREE.HemisphereLight(0x8fa6ff, 0x0a0c10, 0.22));
+const key = new THREE.SpotLight(0xfff0dc, 150, 40, 0.42, 0.8, 2);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.bias = -0.0003; key.shadow.normalBias = 0.02; key.shadow.radius = 4;
+scene.add(key, key.target);
+const rim = new THREE.DirectionalLight(0x7d98ff, 2.4); rim.position.set(-3, 4, -7); scene.add(rim);
+const rim2 = new THREE.DirectionalLight(0xffc27a, 1.2); rim2.position.set(4, 2.5, -5); scene.add(rim2);
+const faceFill = new THREE.PointLight(0xffe2c4, 3, 6, 2); scene.add(faceFill);
 
-            <div class="profile_description_box">
-                <p>
-                    I am a Ph.D. researcher at the <strong>University of South Florida</strong>.
-                    My current work centers on threshold cryptography &mdash; signatures and KEMs &mdash;
-                    and aggregate signatures. In parallel, I follow privacy-related projects.
-                </p>
-            </div>
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ color: 0x07090d, roughness: 0.85 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
-<!--            <div class="hero_actions">-->
-<!--                <a class="cv_btn" href="files/CV.pdf" target="_blank" download>-->
-<!--                    <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>-->
-<!--                    Download CV-->
-<!--                </a>-->
-<!--            </div>-->
+const pathMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.22, roughness: 0.6 });
+const edgeMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }); edgeMat.color.setScalar(1.6);
+function strip(w, l, x, z, rotY = 0) {
+  const g = new THREE.Group();
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(w, l), pathMat); p.rotation.x = -Math.PI / 2; p.position.y = 0.004; p.receiveShadow = true; g.add(p);
+  for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.PlaneGeometry(0.03, l), edgeMat); e.rotation.x = -Math.PI / 2; e.position.set(s * (w / 2 + 0.015), 0.006, 0); g.add(e); }
+  g.position.set(x, 0, z); g.rotation.y = rotY; scene.add(g); return g;
+}
+const END_Z = 0.8;
+strip(1.5, 90, 0, 6 - 45);
+const sideStrip = strip(1.1, 2.6, -1.3, END_Z, Math.PI / 2);   // short branch to the left
+sideStrip.children[0].position.y = 0.005;
 
-        </div>
+const N = 700, dpos = new Float32Array(N * 3);
+for (let i = 0; i < N; i++) { dpos[i*3] = (Math.random() - .5) * 8; dpos[i*3+1] = Math.random() * 5; dpos[i*3+2] = Math.random() * -30 + 5; }
+const dgeo = new THREE.BufferGeometry(); dgeo.setAttribute('position', new THREE.BufferAttribute(dpos, 3));
+const dust = new THREE.Points(dgeo, new THREE.PointsMaterial({ size: 0.018, color: 0xffffff, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending }));
+scene.add(dust);
 
-        <!-- RIGHT: Background section -->
-        <div class="hero_right">
-            <div data-include="data/background.html"></div>
-        </div>
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.3, 0.5, 0.92));
+composer.addPass(new OutputPass());
 
-    </div>
-</header>
+// ---------- character ----------
+const guy = new THREE.Group(); scene.add(guy);
+let mixer, walkA, idleA, bones = {}, speed = 1.3, fwd = new Map();
+const START_Z = -11;
 
+const T = { a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), q1: new THREE.Quaternion(), q2: new THREE.Quaternion(), qd: new THREE.Quaternion(), id: new THREE.Quaternion() };
+function rotateBoneWorld(bone, qd, w) {
+  bone.getWorldQuaternion(T.q1).premultiply(qd);
+  bone.parent.getWorldQuaternion(T.q2).invert();
+  bone.quaternion.slerp(T.q2.multiply(T.q1), w);
+  bone.updateWorldMatrix(false, true);
+}
+function aim(bone, child, dir, w) {
+  if (w <= 0) return;
+  bone.updateWorldMatrix(true, true);
+  const cur = child.getWorldPosition(T.b).sub(bone.getWorldPosition(T.a)).normalize();
+  rotateBoneWorld(bone, T.qd.setFromUnitVectors(cur, dir), w);
+}
+function look(bone, target, w, maxA) {
+  if (!bone || w <= 0) return;
+  bone.updateWorldMatrix(true, true);
+  const cur = T.c.copy(fwd.get(bone)).applyQuaternion(bone.getWorldQuaternion(T.q1)).normalize();
+  const want = T.b.copy(target).sub(bone.getWorldPosition(T.a)).normalize();
+  T.qd.setFromUnitVectors(cur, want);
+  const ang = 2 * Math.acos(Math.min(1, Math.abs(T.qd.w)));
+  if (ang > maxA) T.qd.copy(T.id.identity().slerp(T.qd, maxA / ang));
+  rotateBoneWorld(bone, T.qd, w);
+}
 
-<!-- ====================== STICKY NAV ====================== -->
-<nav class="nav_bar">
-    <div class="nav_bar_inner">
-        <a class="nav_link" data-section="background">Background</a>
-        <a class="nav_link" data-section="news">News</a>
-        <a class="nav_link" data-section="publications">Publications</a>
-        <a class="nav_link" data-section="projects">Projects</a>
-        <a class="nav_link" data-section="service">Service</a>
-    </div>
-</nav>
+function measureSpeed(model, clip) {
+  const m = new THREE.AnimationMixer(model), a = m.clipAction(clip); a.play();
+  const feet = [bones.lf, bones.rf].filter(Boolean);
+  if (!feet.length) return 1.3;
+  const steps = 120, dt = clip.duration / steps, samples = [];
+  m.setTime(0); model.updateMatrixWorld(true);
+  let prev = feet.map(f => f.getWorldPosition(new THREE.Vector3())), minY = Infinity;
+  for (let i = 1; i <= steps; i++) {
+    m.setTime(i * dt); model.updateMatrixWorld(true);
+    feet.forEach((f, k) => { const p = f.getWorldPosition(new THREE.Vector3()); minY = Math.min(minY, p.y); samples.push({ y: p.y, v: -(p.z - prev[k].z) / dt }); prev[k] = p; });
+  }
+  a.stop(); m.uncacheRoot(model);
+  const st = samples.filter(s => s.y < minY + 0.025 && s.v > 0).map(s => s.v).sort((x, y) => x - y);
+  const v = st.length > 3 ? st[Math.floor(st.length / 2)] : 1.3;
+  return v > 0.4 && v < 3 ? v : 1.3;
+}
 
+Promise.all([
+  new GLTFLoader().loadAsync('./person.json'),
+  fetch('./anims.json').then(r => r.json())
+]).then(([gltf, anims]) => {
+  const model = gltf.scene;
+  guy.add(model);
+  const find = n => model.getObjectByName(n) || model.getObjectByName('mixamorig' + n);
+  bones = { head: find('Head'), neck: find('Neck'), le: find('LeftEye'), re: find('RightEye'), ra: find('RightArm'), rfa: find('RightForeArm'), rh: find('RightHand'), lf: find('LeftFoot'), rf: find('RightFoot') };
+  model.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+    if (o.material.map) o.material.map.anisotropy = 8;
+  });
+  model.updateMatrixWorld(true);
+  // which local axis is "forward" for each look bone (character faces +z at rest)
+  for (const b of [bones.neck, bones.head, bones.le, bones.re]) if (b) fwd.set(b, new THREE.Vector3(0, 0, 1).applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion()).invert()));
 
-<!-- ====================== REST OF SECTIONS ====================== -->
-<div data-include="data/news.html"></div>
-<div data-include="data/publications.html"></div>
-<div data-include="data/projects.html"></div>
-<div data-include="data/service.html"></div>
+  mixer = new THREE.AnimationMixer(model);
+  const walkClip = THREE.AnimationClip.parse(anims.walk), idleClip = THREE.AnimationClip.parse(anims.idle);
+  speed = measureSpeed(model, walkClip);
+  walkA = mixer.clipAction(walkClip); idleA = mixer.clipAction(idleClip);
+  walkA.play(); idleA.play(); idleA.setEffectiveWeight(0);
+  guy.position.set(0, 0, START_Z);
+  status.remove();
+  t0 = performance.now() / 1000;
+  fade.style.opacity = 0;
+  if (fixedT !== null) simulate(fixedT);
+  else if (reduce) simulate(timeline().done + 1);
+}).catch(e => { console.error(e); status.textContent = 'The scene could not load.'; });
 
+// ---------- timeline ----------
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = k => k < .5 ? 2*k*k : 1 - (-2*k + 2) ** 2 / 2;
+const narrow = () => camera.aspect < 1 || innerWidth <= 760;
+const X_END = () => narrow() ? -0.55 : -1.3;
+const STOP = 0.7;
+function timeline() {
+  const D = (END_Z - START_Z) / speed;          // walk toward camera
+  const wave = D + 0.25;                         // hi + wave
+  const turn = wave + 4.2;                       // turn to the left
+  const side = turn + 0.35;                      // start side walk
+  const sideDur = Math.abs(X_END()) / speed;
+  const back = side + sideDur;                   // turn back to camera
+  return { D, wave, turn, side, sideDur, back, cards: back + 0.2, done: back + 1.2 };
+}
 
-<footer>
-    <div class="footer_div_item flex_row_center">
-        <a class="footer_a_item" href="mailto:kiarashs@usf.edu">Kiarash Sedghi</a>
-        &nbsp;|&nbsp; Tampa, FL &nbsp;|&nbsp; &copy; 2026
-    </div>
-</footer>
+let t0 = 0, last = 0, hoverI = -1;
+const lookTarget = new THREE.Vector3(0, 1.6, 6), lookWant = new THREE.Vector3(), headW = new THREE.Vector3();
+let lookW = 0;
+const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+const shown = [false, false, false];
 
+function cardTarget(i, out) {
+  const r = cards[i].getBoundingClientRect();
+  const nx = ((r.left + r.width / 2) / innerWidth) * 2 - 1, ny = -((r.top + r.height / 2) / innerHeight) * 2 + 1;
+  const ray = new THREE.Vector3(nx, ny, 0.5).unproject(camera).sub(camera.position).normalize();
+  const planeZ = guy.position.z + 1.6;
+  const k = (planeZ - camera.position.z) / ray.z;
+  return out.copy(camera.position).addScaledVector(ray, k);
+}
 
-<!-- ====================== JS ====================== -->
-<script>
-    /* -------- Include loader -------- */
-    async function loadIncludes() {
-        const els = document.querySelectorAll('[data-include]');
-        await Promise.all([...els].map(async el => {
-            try {
-                const res = await fetch(el.dataset.include);
-                if (!res.ok) throw new Error(res.status + ' ' + res.statusText);
-                el.outerHTML = await res.text();
-            } catch (err) {
-                el.innerHTML =
-                    '<div class="section"><p style="color:#cc4444;text-align:center;">' +
-                    'Failed to load <code>' + el.dataset.include + '</code>: ' + err.message +
-                    '<br><small>If you opened this page via file://, run a local server ' +
-                    '(e.g. <code>python -m http.server</code>) instead.</small></p></div>';
-            }
-        }));
-    }
+function update(t, dt) {
+  const L = timeline();
+  // ---- position & facing
+  let z, x = 0, yaw = 0, walkW;
+  const tw = Math.min(t, L.D + STOP / 2);
+  if (tw < L.D - STOP / 2) z = START_Z + speed * tw;
+  else { const k = clamp((tw - (L.D - STOP / 2)) / STOP); z = START_Z + speed * (L.D - STOP / 2) + speed * STOP * (k - k*k/2); }
+  walkW = 1 - clamp((t - (L.D - STOP)) / (STOP * 1.4));
+  if (t > L.turn) {
+    const kt = ease(clamp((t - L.turn) / 0.45));
+    const kb = ease(clamp((t - L.back) / 0.5));
+    yaw = lerp(0, -Math.PI / 2, kt);
+    yaw = lerp(yaw, narrow() ? 0 : 0.3, kb);
+    const ks = clamp((t - L.side) / L.sideDur);
+    x = X_END() * ks;
+    walkW = Math.max(walkW, clamp((t - L.turn) / 0.35) * (1 - clamp((t - L.back + 0.15) / 0.45)));
+  }
+  guy.position.set(x, 0, z);
+  guy.rotation.y = yaw;
+  walkA.setEffectiveWeight(walkW); idleA.setEffectiveWeight(1 - walkW);
+  walkA.timeScale = 0.5 + walkW * 0.5;
+  mixer.update(dt);
+  guy.updateMatrixWorld(true);
 
-    function initPage() {
-        const pubTabs  = document.querySelectorAll('.pub_tab');
-        const pubLists = document.querySelectorAll('.pub_list');
-        pubTabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                const target = tab.dataset.pub;
-                pubTabs.forEach(t  => t.classList.toggle('active', t === tab));
-                pubLists.forEach(l => l.classList.toggle('active', l.dataset.pubList === target));
-            });
-        });
+  // ---- wave
+  const ta = t - L.wave;
+  const up = ease(clamp(ta / 0.55)) * (1 - ease(clamp((ta - 3.6) / 0.55)));
+  if (up > 0 && bones.ra) {
+    const sw = Math.sin(ta * 9.5);
+    aim(bones.ra, bones.rfa, new THREE.Vector3(-0.82, 0.42, 0.38).normalize(), up);
+    aim(bones.rfa, bones.rh, new THREE.Vector3(-0.18 + 0.42 * sw, 0.95, 0.2).normalize(), up);
+  }
 
-        const navLinks = document.querySelectorAll('.nav_link');
-        const sections = Array.from(navLinks).map(a => document.getElementById(a.dataset.section));
-        navLinks.forEach((a, i) => {
-            a.addEventListener('click', e => {
-                e.preventDefault();
-                const target = sections[i];
-                if (target) {
-                    const y = target.getBoundingClientRect().top + window.scrollY - 70;
-                    window.scrollTo({ top: y, behavior: 'smooth' });
-                }
-            });
-        });
-        function onScrollSpy() {
-            const fromTop = window.scrollY + 120;
-            let activeIdx = 0;
-            sections.forEach((sec, i) => {
-                if (sec && sec.offsetTop <= fromTop) activeIdx = i;
-            });
-            navLinks.forEach((a, i) => a.classList.toggle('active', i === activeIdx));
-        }
-        window.addEventListener('scroll', onScrollSpy, { passive: true });
-        onScrollSpy();
-    }
+  // ---- camera
+  const kIn = ease(clamp(t / (L.D + 0.8)));
+  const kOut = ease(clamp((t - L.turn) / (L.back - L.turn + 1)));
+  const nar = narrow();
+  camPos.set(lerp(1.4, 0.35, kIn), lerp(1.25, 1.15, kIn), lerp(7.5, 6.2, kIn));
+  camLook.set(0, lerp(1.05, 0.98, kIn), z * 0.9 + 0.1);
+  if (nar) {
+    const extra = (1 / Math.min(camera.aspect, 1) - 1) * 2.2 + 0.6;
+    camPos.z += extra * kIn + 0.6 * kOut; camPos.x = lerp(camPos.x, 0, kOut);
+    camLook.y = lerp(camLook.y, -0.35, kOut); camLook.x = lerp(0, X_END() * 0.6, kOut);
+  } else {
+    camPos.x = lerp(camPos.x, 0.25, kOut); camPos.z += 0.4 * kOut;
+    camLook.x = lerp(0, 0.25, kOut); camLook.y = lerp(camLook.y, 1.0, kOut);
+  }
+  camera.position.copy(camPos);
+  camera.position.x += Math.sin(t * 0.7) * 0.025;
+  camera.position.y += Math.sin(t * 0.9 + 1) * 0.015;
+  camera.lookAt(camLook);
+  camera.updateMatrixWorld();
 
-    function toggleAbstract(button) {
-        const item = button.closest('.pub_item');
-        const abs  = item.querySelector('.pub_abstract');
-        if (!abs) return;
-        const open = abs.style.display === 'block';
-        abs.style.display = open ? 'none' : 'block';
-        button.innerText = open ? 'Abstract' : 'Hide Abstract';
-    }
+  // ---- head + eyes look at hovered card (or at the viewer once settled)
+  const settled = clamp((t - L.back - 0.3) / 0.8);
+  const active = forceLook >= 0 ? forceLook : hoverI;
+  if (active >= 0 && shown[active]) { cardTarget(active, lookWant); lookW = lerp(lookW, settled, 1 - Math.exp(-dt * 6)); }
+  else { lookWant.copy(camera.position); lookW = lerp(lookW, settled * 0.75 + up * 0.6, 1 - Math.exp(-dt * 4)); }
+  if (fixedT !== null) { lookTarget.copy(lookWant); }
+  else lookTarget.lerp(lookWant, 1 - Math.exp(-dt * 7));
+  if (lookW > 0.001 && bones.head) {
+    look(bones.neck, lookTarget, lookW * 0.45, 0.6);
+    look(bones.head, lookTarget, lookW, 0.9);
+    look(bones.le, lookTarget, lookW, 0.45);
+    look(bones.re, lookTarget, lookW, 0.45);
+  }
 
-    loadIncludes().then(initPage);
+  // ---- lights, dust
+  key.position.set(x + 2.4, 6.5, z + 3.2); key.target.position.set(x, 0.8, z);
+  bones.head.getWorldPosition(headW);
+  faceFill.position.set(headW.x + 0.6, headW.y + 0.2, headW.z + 1.4);
+  dust.rotation.y = t * 0.01;
+
+  // ---- bubble
+  const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+  const upv = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+  const a = headW.clone().addScaledVector(upv, 0.2).addScaledVector(right, 0.14).project(camera);
+  const sx = (a.x * 0.5 + 0.5) * innerWidth, sy = (-a.y * 0.5 + 0.5) * innerHeight;
+  const b = clamp((ta - 0.1) / 0.5);
+  const pop = b <= 0 ? 0 : 1 + 2.4 * (b - 1) ** 3 + 1.4 * (b - 1) ** 2;
+  bubble.style.opacity = b > 0 && t < L.turn ? 1 : 0;
+  bubble.style.transform = `translate(${sx.toFixed(1)}px, calc(${sy.toFixed(1)}px - 100%)) scale(${Math.max(0.001, pop).toFixed(3)})`;
+
+  // ---- cards
+  cards.forEach((c, i) => { if (!shown[i] && t > L.cards + i * 0.25) { shown[i] = true; c.classList.add('in'); } });
+}
+
+function simulate(Tend) {
+  let t = 0; const step = 1 / 60;
+  if (fixedT !== null) cards.forEach(c => c.style.transition = 'none');
+  while (t < Tend) { update(t, step); t += step; }
+  update(Tend, 0);
+  composer.render();
+}
+
+renderer.setAnimationLoop(() => {
+  if (!mixer || fixedT !== null) return;
+  const now = reduce ? timeline().done + 1 : performance.now() / 1000 - t0;
+  const dt = reduce ? 1 / 60 : Math.min(0.05, Math.max(0, now - last)); last = now;
+  update(now, dt);
+  composer.render();
+});
+
+cards.forEach((c, i) => {
+  c.addEventListener('pointerenter', () => { hoverI = i; });
+  c.addEventListener('pointerleave', () => { if (hoverI === i) hoverI = -1; });
+  c.addEventListener('focus', () => { hoverI = i; cards.forEach(x => x.classList.toggle('active', x === c)); });
+  c.addEventListener('blur', () => { if (hoverI === i) hoverI = -1; c.classList.remove('active'); });
+});
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+});
+camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+fade.style.opacity = 1;
 </script>
-
 </body>
 </html>
