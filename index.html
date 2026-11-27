@@ -241,7 +241,6 @@ const NEWS = [
   { when: '[Month] 2026', text: 'Ladon accepted at IEEE S&P 2027.' },
   { when: '[Month] 2026', text: 'SHIELD — full-threshold, NIST-compliant ML-DSA — published at IEEE S&P 2026.' },
   { when: 'Nov 2025', text: 'Started Open Threshold Post-Quantum, a library for threshold lattice-based signatures.' },
-  { when: 'Fall 2025', text: 'Earned an M.S. in Computer Science at USF, en route to the Ph.D.' },
   { when: 'Summer 2025', text: 'Attended “Cryptography 10 Years Later” at the Simons Institute, UC Berkeley.' },
   { when: '[Month] 2025', text: 'Survey of threshold signatures published in ACM Computing Surveys.' },
   { when: 'Oct 2024', text: 'Attended the 7th HomomorphicEncryption.org Standards Meeting.' },
@@ -253,12 +252,14 @@ const NEWS = [
 // badge: a key from VENUES above (the small conference/journal badge behind the tile)
 // projectLogo: 'logos/ladon.png' shows your project's logo on the tile; leave '' to show the project name
 const WORK = [
-  { year: '26', items: [
+  { year: '27', items: [
     { name: 'Ladon', title: 'Ladon: Strengthening Confidential Computing by Decentralizing Trust in the Key Management Service via a Threshold KEM',
       venue: 'IEEE S&P 2027', badge: 'sp', kind: 'Conference paper', pages: 'pp. 1814–1832', projectLogo: 'logos/ladon.jpg',
       authors: 'K. Sedghighadikolaei, T. Hoang, A. A. Yavuz',
       description: 'Confidential-computing workloads depend on a key management service (KMS) — usually a single party that holds every key. Ladon removes that single point of trust: a committee jointly decapsulates keys with a post-quantum threshold KEM based on ML-KEM, so no single party ever holds the full secret. Implemented in Rust with AVX2 and networked over TCP.',
       tools: ['Rust', 'AVX2', 'TCP', 'ML-KEM'], links: { 'Paper (IEEE CSDL)': 'https://www.computer.org/csdl/proceedings-article/sp/2027/553600b814/2lvCVvXnou4', GitHub: 'https://github.com/kiarashsedghigh/ladon' } },
+  ]},
+  { year: '26', items: [
     { name: 'SHIELD', title: 'A Full Threshold NIST PQC-Compliant Framework for Distributed Trust in Federal Public Key Infrastructure',
       venue: 'IEEE S&P 2026', badge: 'sp', kind: 'Conference paper', pages: 'pp. 1293–1312', projectLogo: 'logos/shield.jpg',
       authors: 'K. Sedghighadikolaei, C. Sun, T. Hoang, B. Hamdaoui, A. A. Yavuz',
