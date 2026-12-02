@@ -271,11 +271,13 @@ a:focus-visible,button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .ghost.opening{opacity:0;transition:opacity .06s}
 .item.gone{transition:margin .25s}
 .item.lifted.gone .tile,.item.lifted.gone .venue{opacity:.12}
-.dropzone{position:fixed;z-index:25;pointer-events:none;border-radius:26px;border:2px dashed rgba(255,255,255,.22);background:rgba(255,255,255,.03);
-  display:grid;place-items:center;opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s,background .2s,border-color .2s}
+.dropzone{position:fixed;z-index:25;pointer-events:none;border-radius:30px;border:2px dashed rgba(255,255,255,.3);background:rgba(14,17,24,.55);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);flex-direction:column;gap:10px;color:rgba(238,241,246,.55);box-shadow:0 20px 60px rgba(0,0,0,.35);
+  display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.88);transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.3,1.2),background .2s,border-color .2s,color .2s}
 .dropzone span{font:600 15px 'Space Grotesk',system-ui,sans-serif;color:rgba(238,241,246,.55);letter-spacing:.01em}
+.dropzone svg{width:34px;height:34px}
 .dropzone.show{opacity:1;transform:none}
-.dropzone.ready{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.7)}
+.dropzone.ready{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.85);border-style:solid;color:#fff;transform:scale(1.04)}
 .dropzone.ready span{color:#fff}
 .item{position:relative;isolation:isolate;flex:none;pointer-events:auto;width:var(--base);height:var(--base);padding:0;border:0;background:none;cursor:pointer;will-change:width,height}
 .tile{position:relative;z-index:1;display:grid;place-items:center;width:100%;height:100%;border-radius:22%;overflow:hidden;padding:8%;
@@ -688,7 +690,7 @@ const CLEAR = 36;              // px the tile must be dragged ABOVE the dock bef
 let drag = null;
 const dropzone = document.createElement('div');
 dropzone.className = 'dropzone'; dropzone.setAttribute('aria-hidden', 'true');
-dropzone.innerHTML = '<span>Drop here to open</span>';
+dropzone.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-8 8M10 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4"/></svg><span>Drop to open</span>';
 document.body.appendChild(dropzone);
 function beginDrag(d) {
   const r = d.el.getBoundingClientRect();
@@ -699,7 +701,11 @@ function beginDrag(d) {
   document.body.appendChild(ghost);
   const bar = dockwrap.querySelector('.dockbg').getBoundingClientRect();
   d.barTop = bar.top;
-  dropzone.style.cssText = `left:${bar.left}px;width:${bar.width}px;top:${Math.max(8, bar.top - 190)}px;height:${Math.min(170, bar.top - 14)}px`;
+  // the drop target: a square in the middle of the screen, kept clear of the dock
+  const S = Math.round(Math.max(150, Math.min(240, innerWidth * 0.46, (bar.top - 40) * 0.8)));
+  const top = Math.max(12, Math.min((innerHeight - S) / 2, bar.top - S - 28));
+  d.zone = { x: (innerWidth - S) / 2, y: top, s: S, cx: innerWidth / 2, cy: top + S / 2 };
+  dropzone.style.cssText = `left:${d.zone.x}px;top:${d.zone.y}px;width:${S}px;height:${S}px`;
   dropzone.classList.add('show');
   d.ghost = ghost; d.rect = r; d.active = true;
   d.el.classList.add('lifted');
@@ -708,9 +714,12 @@ function beginDrag(d) {
   if (navigator.vibrate && d.type === 'touch') navigator.vibrate(8);
 }
 function moveDrag(d, x, y) {
-  const dx = x - d.x0, dy = y - d.y0, lift = -dy;
+  let dx = x - d.x0, dy = y - d.y0;
+  const z = d.zone, gx = d.rect.left + d.rect.width / 2 + dx, gy = d.rect.top + d.rect.height / 2 + dy;
+  const pad = 26;   // a little forgiving around the square
+  const ready = gx > z.x - pad && gx < z.x + z.s + pad && gy > z.y - pad && gy < z.y + z.s + pad;
+  if (ready) { dx += (z.cx - gx) * 0.5; dy += (z.cy - gy) * 0.5; }   // gentle magnetic pull to the centre
   d.ghost.style.transform = `translate(${dx}px, ${dy}px)`;
-  const ready = d.rect.bottom + dy < d.barTop - CLEAR;      // the whole tile has left the dock
   const out = d.rect.top + dy < d.barTop;
   if (ready !== d.ready || out !== d.out) {
     d.ready = ready; d.out = out;
